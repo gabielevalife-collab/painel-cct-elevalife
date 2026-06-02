@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel CCT — ElevaLife</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface2: #F0EFE9;
+  --border: rgba(0,0,0,0.08);
+  --border-strong: rgba(0,0,0,0.14);
+  --text: #1A1916;
+  --text-muted: #6B6960;
+  --text-hint: #9E9B94;
+  --green: #1D6F52;
+  --green-bg: #E8F5EF;
+  --green-mid: #2A9B73;
+  --amber: #8B5C0A;
+  --amber-bg: #FDF3E3;
+  --red: #8B1F1F;
+  --red-bg: #FDEAEA;
+  --blue: #1A4B8C;
+  --blue-bg: #EAF1FB;
+  --purple: #4A2A8C;
+  --purple-bg: #F0EAFB;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+/* LAYOUT */
+.shell { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+/* HEADER */
+.top-bar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.top-bar-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; background: var(--text); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.logo-mark svg { width: 16px; height: 16px; fill: var(--bg); }
+.logo-name { font-size: 14px; font-weight: 500; letter-spacing: -.01em; }
+.logo-sub { font-size: 11px; color: var(--text-muted); margin-top: -2px; }
+.top-meta { font-size: 11px; color: var(--text-hint); font-family: var(--mono); }
+
+/* HERO */
+.hero { padding: 48px 0 36px; }
+.hero-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+.hero h1 { font-size: 32px; font-weight: 300; letter-spacing: -.02em; line-height: 1.2; color: var(--text); margin-bottom: 10px; }
+.hero h1 strong { font-weight: 500; }
+.hero p { font-size: 14px; color: var(--text-muted); max-width: 560px; line-height: 1.7; }
+.hero-notice { margin-top: 16px; display: inline-flex; align-items: center; gap: 7px; background: var(--amber-bg); border: 1px solid rgba(139,92,10,.15); border-radius: 8px; padding: 7px 12px; font-size: 12px; color: var(--amber); }
+.hero-notice svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex-shrink: 0; }
+
+/* STATUS GRID */
+.status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 32px; }
+.status-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.status-card:hover { border-color: var(--border-strong); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.status-card.active { border-color: var(--green-mid); box-shadow: 0 0 0 2px rgba(42,155,115,.15); }
+.status-card.is-ok { border-left: 3px solid var(--green-mid); }
+.status-card.is-new { border-left: 3px solid #2A7D4F; }
+.status-card.is-expired { border-left: 3px solid #C23B3B; }
+.sc-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+.dot-ok { background: var(--green-mid); }
+.dot-new { background: #2A7D4F; }
+.dot-exp { background: #C23B3B; }
+.sc-label { font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+.sc-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 1px; }
+.sc-date { font-size: 11px; color: var(--text-hint); font-family: var(--mono); }
+.is-expired .sc-date { color: #C23B3B; font-weight: 500; }
+.is-new .sc-date { color: #2A7D4F; font-weight: 500; }
+
+/* NAV TABS */
+.nav-row { display: flex; gap: 4px; margin-bottom: 24px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+.nav-btn { font-size: 12px; font-weight: 400; padding: 8px 14px; border: none; background: none; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; transition: color .15s; white-space: nowrap; font-family: var(--font); }
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* CCT CARD */
+.cct-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 20px; }
+.cct-header.expired { border-color: rgba(194,59,59,.2); background: #FFFAFA; }
+.cct-header.current { border-color: rgba(42,125,79,.2); background: #F5FBF8; }
+.cct-h-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.cct-title { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+.cct-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.tag { display: inline-block; font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+.tag-ok { background: var(--green-bg); color: var(--green); }
+.tag-new { background: #EAF3DE; color: #27500A; }
+.tag-exp { background: var(--red-bg); color: var(--red); }
+.tag-blue { background: var(--blue-bg); color: var(--blue); }
+.tag-amber { background: var(--amber-bg); color: var(--amber); }
+.tag-purple { background: var(--purple-bg); color: var(--purple); }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* ALERT BOXES */
+.alert { display: flex; gap: 10px; align-items: flex-start; border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px; font-size: 12px; line-height: 1.6; }
+.alert svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex-shrink: 0; margin-top: 1px; }
+.al-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(139,92,10,.12); }
+.al-ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(29,111,82,.12); }
+.al-info { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(26,75,140,.12); }
+.al-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(139,31,31,.12); }
+
+/* GRID */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.g-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+
+/* METRIC CARD */
+.metric { background: var(--surface2); border-radius: var(--radius); padding: 12px 14px; }
+.metric-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 5px; display: block; }
+.metric-val { font-size: 20px; font-weight: 500; letter-spacing: -.02em; color: var(--text); line-height: 1.1; }
+.metric-sub { font-size: 11px; color: var(--text-hint); margin-top: 3px; }
+
+/* SECTION TITLE */
+.st { font-size: 10px; font-weight: 500; color: var(--text-hint); text-transform: uppercase; letter-spacing: .1em; margin: 22px 0 10px; }
+
+/* CARD */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 14px; overflow: hidden; }
+.card-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.card-h-title { font-size: 13px; font-weight: 500; }
+.card-body { padding: 2px 0; }
+
+/* ROW */
+.row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid var(--border); gap: 12px; }
+.row:last-child { border-bottom: none; }
+.rl { font-size: 12px; color: var(--text-muted); flex-shrink: 0; max-width: 54%; }
+.rv { font-size: 12px; font-weight: 500; color: var(--text); text-align: right; }
+.rv.g { color: var(--green); }
+.rv.a { color: var(--amber); }
+.rv.b { color: var(--blue); }
+.rv.r { color: var(--red); }
+.rv.p { color: var(--purple); }
+
+/* HIGHLIGHT ROWS */
+.row-hl { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid rgba(139,92,10,.1); gap: 12px; background: var(--amber-bg); }
+.row-hl .rl { color: #6B4706; font-weight: 500; font-size: 12px; }
+.row-hl .rv { color: var(--amber); font-size: 12px; font-weight: 500; }
+.row-hl-ok { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid rgba(29,111,82,.1); gap: 12px; background: var(--green-bg); }
+.row-hl-ok .rl { color: #1A5C3A; font-weight: 500; font-size: 12px; }
+.row-hl-ok .rv { color: var(--green); font-size: 12px; font-weight: 500; }
+.row-na { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px; border-bottom: 1px solid var(--border); gap: 12px; background: var(--surface2); }
+.row-na .rl { color: var(--text-hint); font-size: 12px; }
+.row-na .rv { color: var(--text-hint); font-style: italic; font-size: 11px; font-weight: 400; }
+
+/* COMPARISON TABLE */
+.comp-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+.comp-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+.comp-table th { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; padding: 10px 10px; background: var(--surface2); border-bottom: 1px solid var(--border); text-align: center; font-weight: 500; }
+.comp-table th:first-child { text-align: left; width: 140px; }
+.comp-table td { font-size: 11px; padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table td:first-child { text-align: left; color: var(--text-muted); font-size: 11px; }
+.comp-table tr.hl-row td { background: var(--amber-bg); }
+.comp-table tr.hl-row td:first-child { color: var(--amber); font-weight: 500; }
+.better { color: var(--green); font-weight: 500; }
+.worse { color: var(--red); }
+.neutral { color: var(--text-muted); }
+.e-badge { display: inline-block; font-size: 8px; font-weight: 700; background: var(--red-bg); color: var(--red); border-radius: 4px; padding: 1px 4px; margin-left: 2px; vertical-align: middle; }
+.o-badge { display: inline-block; font-size: 8px; font-weight: 700; background: var(--green-bg); color: var(--green); border-radius: 4px; padding: 1px 4px; margin-left: 2px; vertical-align: middle; }
+.n-badge { display: inline-block; font-size: 8px; font-weight: 700; background: #EAF3DE; color: #27500A; border-radius: 4px; padding: 1px 4px; margin-left: 2px; vertical-align: middle; }
+
+/* HISTÓRICO */
+.hist-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+.hist-tab { font-size: 12px; font-weight: 400; padding: 6px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface2); cursor: pointer; color: var(--text-muted); font-family: var(--font); transition: all .15s; }
+.hist-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
+.hist-content { display: none; }
+.hist-content.active { display: block; }
+.hist-card { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+.hist-card.cur { border-color: rgba(42,125,79,.3); background: #F5FBF8; }
+.hist-card-title { font-size: 13px; font-weight: 500; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.h-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; gap: 10px; }
+.h-row:last-child { border-bottom: none; }
+.h-rl { color: var(--text-muted); flex-shrink: 0; }
+.h-rv { font-weight: 500; text-align: right; }
+.h-rv.up { color: var(--green); }
+.h-rv.same { color: var(--text-hint); }
+
+/* EVOLUTION BARS */
+.evol-section { margin: 16px 0; }
+.evol-title { font-size: 10px; font-weight: 500; color: var(--text-hint); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+.evol-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.evol-lbl { font-size: 11px; color: var(--text-muted); font-family: var(--mono); width: 70px; flex-shrink: 0; }
+.evol-track { flex: 1; height: 20px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.evol-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 10px; font-weight: 500; color: white; }
+.evol-val { font-size: 11px; color: var(--text-muted); width: 80px; text-align: right; font-family: var(--mono); flex-shrink: 0; }
+.evol-val.better { color: var(--green); font-weight: 500; }
+
+/* PILL LIST */
+.pill-list { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 16px; }
+.pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* FOOTER */
+.footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: gap; }
+.footer-left p { font-size: 11px; color: var(--text-hint); line-height: 1.8; }
+.footer-right { font-size: 11px; color: var(--text-hint); font-family: var(--mono); text-align: right; }
+
+@media (max-width: 700px) {
+  .status-grid { grid-template-columns: 1fr; }
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M8 2L14 5V11L8 14L2 11V5L8 2Z"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">ElevaLife</div>
+        <div class="logo-sub">Painel de CCTs</div>
+      </div>
+    </div>
+    <div class="top-meta">Atualizado em 20/05/2026 · DP/RH</div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="hero">
+    <div class="hero-label">Departamento Pessoal</div>
+    <h1>Convenções Coletivas<br><strong>de Trabalho</strong></h1>
+    <p>Painel de consulta rápida com resumo das CCTs vigentes, benefícios, jornadas e obrigações legais por categoria profissional.</p>
+    <div class="hero-notice">
+      <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      4 de 6 convenções estão vencidas — acionar Sindhosp para renovação
+    </div>
+  </div>
+
+  <!-- STATUS CARDS -->
+  <div class="status-grid">
+    <div class="status-card is-ok active" onclick="activateTab('sindesporte'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-ok"></span>Em vigor</div>
+      <div class="sc-name">Sindesporte · Adm.</div>
+      <div class="sc-date">Mar/2026 – Fev/2027</div>
+    </div>
+    <div class="status-card is-new" onclick="activateTab('simesp'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-new"></span>Atualizado ✓</div>
+      <div class="sc-name">Simesp · Médicos</div>
+      <div class="sc-date">Set/2025 – Ago/2026</div>
+    </div>
+    <div class="status-card is-expired" onclick="activateTab('sinfito'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-exp"></span>Vencida</div>
+      <div class="sc-name">Sinfito-SP · Fisio.</div>
+      <div class="sc-date">Expirou Abr/2026</div>
+    </div>
+    <div class="status-card is-expired" onclick="activateTab('sinsaudesp'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-exp"></span>Vencida</div>
+      <div class="sc-name">Sinsaudesp · Téc. Enf.</div>
+      <div class="sc-date">Expirou Abr/2026</div>
+    </div>
+    <div class="status-card is-expired" onclick="activateTab('sinpefesp'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-exp"></span>Vencida</div>
+      <div class="sc-name">Sinpefesp · Ed. Físico</div>
+      <div class="sc-date">Expirou Fev/2026</div>
+    </div>
+    <div class="status-card is-expired" onclick="activateTab('seesp'); syncStatus(this)">
+      <div class="sc-label"><span class="sc-dot dot-exp"></span>Vencida</div>
+      <div class="sc-name">SEESP · Enfermeiros</div>
+      <div class="sc-date">Expirou Ago/2025</div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-row">
+    <button class="nav-btn active" onclick="activateTab('sindesporte'); syncNav(this)">Sindesporte · Adm.</button>
+    <button class="nav-btn" onclick="activateTab('simesp'); syncNav(this)">Simesp · Médicos ✓</button>
+    <button class="nav-btn" onclick="activateTab('sinfito'); syncNav(this)">Sinfito · Fisio.</button>
+    <button class="nav-btn" onclick="activateTab('sinsaudesp'); syncNav(this)">Sinsaudesp · Téc. Enf.</button>
+    <button class="nav-btn" onclick="activateTab('sinpefesp'); syncNav(this)">Sinpefesp · Ed. Físico</button>
+    <button class="nav-btn" onclick="activateTab('seesp'); syncNav(this)">SEESP · Enfermeiros</button>
+    <button class="nav-btn" onclick="activateTab('comparativo'); syncNav(this)">↔ Comparativo</button>
+  </div>
+
+  <!-- ===== ABA SINDESPORTE ===== -->
+  <div id="tab-sindesporte" class="tab-pane active">
+    <div class="cct-header current">
+      <div class="cct-h-top">
+        <div><div class="cct-title">Sindesporte / Seeaatesp — Área administrativa</div><div class="cct-sub">Academias esportivas · Estado de São Paulo</div></div>
+        <span class="tag tag-ok">✓ Em vigor</span>
+      </div>
+      <div class="badges"><span class="tag tag-ok">Mar/2026–Fev/2027</span><span class="tag tag-blue">Área administrativa</span><span class="tag" style="background:var(--surface2);color:var(--text-muted);">Todo o estado de SP</span></div>
+    </div>
+    <div class="st">Resumo financeiro</div>
+    <div class="g-metrics">
+      <div class="metric"><span class="metric-label">Piso geral (220h)</span><div class="metric-val">R$ 1.824,79</div><div class="metric-sub">R$ 8,29/h · +15% qualificada</div></div>
+      <div class="metric"><span class="metric-label">Piso adm. direção</span><div class="metric-val">R$ 2.752,01</div><div class="metric-sub">R$ 12,51/h</div></div>
+      <div class="metric"><span class="metric-label">Reajuste</span><div class="metric-val">5,80%</div><div class="metric-sub">Sobre salários fev/2026</div></div>
+    </div>
+    <div class="st">Jornada e horas</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Jornada padrão</span><span class="rv">220h mensais</span></div>
+      <div class="row"><span class="rl">HE — dias normais</span><span class="rv a">+50%</span></div>
+      <div class="row"><span class="rl">HE — folga/domingo/feriado</span><span class="rv a">+100% (salvo compensação)</span></div>
+      <div class="row"><span class="rl">Adicional noturno</span><span class="rv" style="color:var(--text-hint);font-style:italic;font-weight:400;">Não previsto · CLT mín. 20%</span></div>
+      <div class="row"><span class="rl">Banco de horas</span><span class="rv">Permitido · mar/2026–fev/2027</span></div>
+      <div class="row"><span class="rl">Teletrabalho</span><span class="rv" style="color:var(--text-hint);font-style:italic;font-weight:400;">Não previsto</span></div>
+    </div></div>
+    <div class="st">Benefícios</div>
+    <div class="g2">
+      <div class="card"><div class="card-h"><span class="card-h-title">Vale-refeição</span><span class="tag tag-ok">Obrigatório</span></div><div class="card-body">
+        <div class="row"><span class="rl">Valor diário</span><span class="rv g">R$ 32,62</span></div>
+        <div class="row"><span class="rl">Jornada base</span><span class="rv">220h/mês</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><span class="card-h-title">Cesta básica</span><span class="tag tag-ok">Obrigatório</span></div><div class="card-body">
+        <div class="row"><span class="rl">Valor mensal</span><span class="rv g">R$ 117,83</span></div>
+        <div class="row"><span class="rl">Prazo</span><span class="rv">Até 10º dia do mês</span></div>
+      </div></div>
+    </div>
+    <div class="card"><div class="card-h"><span class="card-h-title">Seguro de vida em grupo</span><span class="tag tag-ok">Custo do empregador</span></div>
+      <div class="pill-list"><span class="pill">Morte natural</span><span class="pill">Morte acidental</span><span class="pill">IPA</span><span class="pill">IPD</span><span class="pill">Assistência funeral</span></div>
+    </div>
+    <div class="st">Licenças e ausências — DP</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Licença casamento</span><span class="rv">5 dias úteis remunerados</span></div>
+      <div class="row-hl"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Mãe · filho até 6a · máx. 4 dias/vigência</span></div>
+      <div class="row"><span class="rl">Atestados médicos/odontológicos</span><span class="rv">Reconhecidos com CID · Portaria MPAS 3.291/84</span></div>
+    </div></div>
+    <div class="st">Estabilidades</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Pós-férias (10–14 anos)</span><span class="rv b">45 dias</span></div>
+      <div class="row"><span class="rl">Pós-férias (15+ anos)</span><span class="rv b">60 dias</span></div>
+      <div class="row"><span class="rl">Pós-casamento (4+ anos)</span><span class="rv b">30 dias</span></div>
+      <div class="row"><span class="rl">Pós-licença paternidade</span><span class="rv b">30 dias</span></div>
+      <div class="row"><span class="rl">Acidente de trabalho</span><span class="rv b">12 meses após cessação do auxílio</span></div>
+      <div class="row"><span class="rl">Pré-aposentadoria</span><span class="rv b">Por tempo de serviço (6 ou 8 anos)</span></div>
+    </div></div>
+    <div class="st">Obrigações legais da empresa</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Atraso pagamento (até 30 dias)</span><span class="rv a">Multa 5% sobre o valor</span></div>
+      <div class="row"><span class="rl">Atraso pagamento (após 30 dias)</span><span class="rv a">+0,01%/dia até quitação</span></div>
+      <div class="row"><span class="rl">Descumprimento de cláusula</span><span class="rv a">10% do salário/empregado/infração</span></div>
+      <div class="row"><span class="rl">Contribuição assistencial patronal</span><span class="rv a">R$ 408,39 em 2x (abr e out/2026)</span></div>
+      <div class="row"><span class="rl">Contribuição confederativa patronal</span><span class="rv a">R$ 190,44 em 1x (jul/2026)</span></div>
+      <div class="row"><span class="rl">Inadimplência</span><span class="rv r">Bloqueia homologação de rescisões</span></div>
+    </div></div>
+  </div>
+
+  <!-- ===== ABA SIMESP ===== -->
+  <div id="tab-simesp" class="tab-pane">
+    <div class="cct-header current">
+      <div class="cct-h-top">
+        <div><div class="cct-title">Simesp / Sindhosp — Médicos</div><div class="cct-sub">Hospitais, clínicas, laboratórios · SP (municípios listados na CCT)</div></div>
+        <span class="tag tag-new">✓ Atualizado</span>
+      </div>
+      <div class="badges"><span class="tag tag-new">Set/2025–Ago/2026</span><span class="tag tag-blue">Médicos</span></div>
+    </div>
+    <div class="hist-tabs">
+      <button class="hist-tab active" onclick="switchHist('h-atual', this)">CCT Atual · 2025/2026</button>
+      <button class="hist-tab" onclick="switchHist('h-historico', this)">Histórico e evolução</button>
+    </div>
+    <div id="h-atual" class="hist-content active">
+      <div class="st">Resumo financeiro</div>
+      <div class="g-metrics">
+        <div class="metric"><span class="metric-label">Piso 20h (dez/2025)</span><div class="metric-val">R$ 5.757,27</div><div class="metric-sub">+5,05% sobre CCT anterior</div></div>
+        <div class="metric"><span class="metric-label">Piso 24h (dez/2025)</span><div class="metric-val">R$ 6.908,72</div><div class="metric-sub">+5,05%</div></div>
+        <div class="metric"><span class="metric-label">Reajuste total</span><div class="metric-val">5,05%</div><div class="metric-sub">2,5% set/25 + 5,05% dez/25</div></div>
+      </div>
+      <div class="alert al-warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Diferenças de set–nov/2025 pagas como abono indenizatório (sem caráter salarial) em jan/2026. Teto do reajuste: R$ 16.314,82. Acima disso, livre negociação.</div>
+      <div class="st">Jornada e horas</div>
+      <div class="card"><div class="card-body">
+        <div class="row"><span class="rl">Jornada padrão</span><span class="rv">20h ou 24h/sem · plantão com contrato escrito</span></div>
+        <div class="row"><span class="rl">Hora extra</span><span class="rv a">100%</span></div>
+        <div class="row"><span class="rl">Adicional noturno (22h–5h)</span><span class="rv g">50% — o mais alto do painel</span></div>
+        <div class="row"><span class="rl">Repouso obrigatório</span><span class="rv g">10 min (Lei 3.999/1961)</span></div>
+        <div class="row"><span class="rl">Refeição em plantão 12h/24h</span><span class="rv g">Obrigatória · VR R$ 27,41 se sem refeitório</span></div>
+      </div></div>
+      <div class="st">Benefícios</div>
+      <div class="g2">
+        <div class="card"><div class="card-h"><span class="card-h-title">Cesta básica</span></div><div class="card-body">
+          <div class="row"><span class="rl">Valor</span><span class="rv">Segue CCT preponderante do local</span></div>
+        </div></div>
+        <div class="card"><div class="card-h"><span class="card-h-title">Auxílio-creche</span></div><div class="card-body">
+          <div class="row"><span class="rl">Valor (set/2025)</span><span class="rv a">R$ 104,41 · até 24 meses</span></div>
+        </div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-h"><span class="card-h-title">Aux.-doença complementar</span><span class="tag tag-purple">90 dias</span></div><div class="card-body">
+          <div class="row"><span class="rl">Valor</span><span class="rv p">50% do salário</span></div>
+        </div></div>
+        <div class="card"><div class="card-h"><span class="card-h-title">Exclusivos</span><span class="tag tag-purple">Exclusivo</span></div><div class="card-body">
+          <div class="row"><span class="rl">Vacinação hepatite B</span><span class="rv p">Garantida</span></div>
+          <div class="row"><span class="rl">Congressos/eventos</span><span class="rv p">5 dias úteis/ano sem desconto</span></div>
+        </div></div>
+      </div>
+      <div class="st">Licenças e ausências — DP</div>
+      <div class="card"><div class="card-body">
+        <div class="row"><span class="rl">Licença paternidade</span><span class="rv b">5 dias</span></div>
+        <div class="row"><span class="rl">Licença adoção</span><span class="rv b">Conforme lei</span></div>
+        <div class="row-hl-ok"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Pai+mãe · 1 dia/semestre · filho até 6a · comprov. 48h</span></div>
+        <div class="row"><span class="rl">Igualdade salarial médicas</span><span class="rv g">Vedada discriminação por sexo/gestação</span></div>
+      </div></div>
+      <div class="st">Estabilidades</div>
+      <div class="card"><div class="card-body">
+        <div class="row"><span class="rl">Gestante</span><span class="rv b">Confirmação da gravidez até 5 meses pós-parto</span></div>
+        <div class="row"><span class="rl">Por doença (+90d afastamento)</span><span class="rv b">30 dias após alta médica</span></div>
+        <div class="row"><span class="rl">Acidente de trabalho</span><span class="rv b">Conforme lei previdenciária</span></div>
+        <div class="row"><span class="rl">Pré-aposentadoria (até 5a empresa)</span><span class="rv b">24 meses antes</span></div>
+        <div class="row"><span class="rl">Pré-aposentadoria (5+ anos empresa)</span><span class="rv b">36 meses antes</span></div>
+        <div class="row"><span class="rl">+45 anos (1+ ano de casa)</span><span class="rv b">Aviso prévio mín. 45 dias (máx. 90 dias)</span></div>
+      </div></div>
+      <div class="st">Obrigações legais da empresa</div>
+      <div class="card"><div class="card-body">
+        <div class="row"><span class="rl">Atraso pagamento</span><span class="rv r">1 salário-dia/dia de atraso</span></div>
+        <div class="row"><span class="rl">Descumprimento</span><span class="rv a">2% do piso salarial (Lei 3.999/1961)</span></div>
+        <div class="row"><span class="rl">Contrib. assistencial (empregados)</span><span class="rv a">5,05% em 4× 1,26% (mar–jun/2026)</span></div>
+      </div></div>
+    </div>
+    <div id="h-historico" class="hist-content">
+      <div class="alert al-info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Histórico das CCTs do Simesp disponíveis neste painel. Novas renovações serão adicionadas pelo DP.</div>
+      <div class="evol-section">
+        <div class="evol-title">Evolução do reajuste salarial</div>
+        <div class="evol-row"><span class="evol-lbl">2024/2025</span><div class="evol-track"><div class="evol-fill" style="width:37%;background:#A3C4D4;">3,71%</div></div><span class="evol-val">3,71%</span></div>
+        <div class="evol-row"><span class="evol-lbl">2025/2026</span><div class="evol-track"><div class="evol-fill" style="width:50%;background:#2A9B73;">5,05%</div></div><span class="evol-val better">5,05% ↑</span></div>
+      </div>
+      <div class="evol-section">
+        <div class="evol-title">Evolução do piso salarial — 20 horas</div>
+        <div class="evol-row"><span class="evol-lbl">2024/2025</span><div class="evol-track"><div class="evol-fill" style="width:79%;background:#A3C4D4;">R$ 5.480,50</div></div><span class="evol-val">R$ 5.480,50</span></div>
+        <div class="evol-row"><span class="evol-lbl">2025/2026</span><div class="evol-track"><div class="evol-fill" style="width:83%;background:#2A9B73;">R$ 5.757,27</div></div><span class="evol-val better">R$ 5.757,27 ↑</span></div>
+      </div>
+      <div class="hist-card cur">
+        <div class="hist-card-title">CCT 2025/2026 <span class="tag tag-new" style="font-size:9px;">Vigente · Set/2025–Ago/2026</span></div>
+        <div class="h-row"><span class="h-rl">Reajuste total</span><span class="h-rv up">5,05% ↑ (+1,34pp)</span></div>
+        <div class="h-row"><span class="h-rl">Forma de aplicação</span><span class="h-rv">2,5% set/25 + 5,05% dez/25</span></div>
+        <div class="h-row"><span class="h-rl">Piso 20h</span><span class="h-rv up">R$ 5.757,27 ↑</span></div>
+        <div class="h-row"><span class="h-rl">Piso 24h</span><span class="h-rv up">R$ 6.908,72 ↑</span></div>
+        <div class="h-row"><span class="h-rl">Vale-refeição (plantão)</span><span class="h-rv up">R$ 27,41 ↑</span></div>
+        <div class="h-row"><span class="h-rl">Auxílio-creche</span><span class="h-rv up">R$ 104,41 ↑</span></div>
+        <div class="h-row"><span class="h-rl">Teto do reajuste</span><span class="h-rv up">R$ 16.314,82 ↑</span></div>
+        <div class="h-row"><span class="h-rl">HE / Noturno / Estabilidades</span><span class="h-rv same">Sem alteração</span></div>
+        <div class="h-row"><span class="h-rl">Assinatura</span><span class="h-rv">16/dez/2025</span></div>
+      </div>
+      <div class="hist-card">
+        <div class="hist-card-title">CCT 2024/2025 <span class="tag" style="background:var(--surface2);color:var(--text-muted);font-size:9px;">Vencida · Set/2024–Ago/2025</span></div>
+        <div class="h-row"><span class="h-rl">Reajuste total</span><span class="h-rv">3,71%</span></div>
+        <div class="h-row"><span class="h-rl">Forma de aplicação</span><span class="h-rv">2% set/24 + 3,71% dez/24</span></div>
+        <div class="h-row"><span class="h-rl">Piso 20h</span><span class="h-rv">R$ 5.480,50</span></div>
+        <div class="h-row"><span class="h-rl">Piso 24h</span><span class="h-rv">R$ 6.576,60</span></div>
+        <div class="h-row"><span class="h-rl">Vale-refeição (plantão)</span><span class="h-rv">R$ 26,74</span></div>
+        <div class="h-row"><span class="h-rl">Auxílio-creche</span><span class="h-rv">R$ 101,86</span></div>
+        <div class="h-row"><span class="h-rl">Teto do reajuste</span><span class="h-rv">R$ 8.157,41</span></div>
+        <div class="h-row"><span class="h-rl">Assinatura</span><span class="h-rv">17/dez/2024</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ABA SINFITO ===== -->
+  <div id="tab-sinfito" class="tab-pane">
+    <div class="cct-header expired">
+      <div class="cct-h-top"><div><div class="cct-title">Sinfito-SP / Sindhosp — Fisioterapeutas e Terapeutas Ocupacionais</div><div class="cct-sub">Hospitais, clínicas · SP · Excluídas: Osasco, Barueri, Carapicuíba, Cotia, Itapevi, Jandira</div></div><span class="tag tag-exp">⚠ Vencida</span></div>
+      <div class="badges"><span class="tag tag-exp">Expirou Abr/2026</span><span class="tag tag-blue">Fisioterapia / T. Ocupacional</span></div>
+    </div>
+    <div class="alert al-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><strong>CCT vencida em 30/04/2026.</strong> Mesma patronal da Sinsaudesp e SEESP (Sindhosp). Verificar renovação conjunta urgente.</div>
+    <div class="st">Resumo financeiro</div>
+    <div class="g-metrics">
+      <div class="metric"><span class="metric-label">Piso (out/2025)</span><div class="metric-val">R$ 3.661,03</div><div class="metric-sub">5,32% + abono 12% (mai–set/25)</div></div>
+      <div class="metric"><span class="metric-label">Reajuste real</span><div class="metric-val">5,32%</div></div>
+    </div>
+    <div class="st">Jornada e horas</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Jornada padrão</span><span class="rv">30h semanais (máximo legal)</span></div>
+      <div class="row"><span class="rl">Hora extra</span><span class="rv a">100% sempre</span></div>
+      <div class="row"><span class="rl">Adicional noturno (22h–5h)</span><span class="rv g">45%</span></div>
+      <div class="row"><span class="rl">Banco de horas</span><span class="rv">Permitido · máx. 1 ano</span></div>
+    </div></div>
+    <div class="st">Benefícios</div>
+    <div class="g2">
+      <div class="card"><div class="card-h"><span class="card-h-title">Cesta básica</span></div><div class="card-body"><div class="row"><span class="rl">Valor</span><span class="rv">Segue CCT preponderante do local</span></div></div></div>
+      <div class="card"><div class="card-h"><span class="card-h-title">Auxílio-creche</span><span class="tag tag-ok">Obrigatório</span></div><div class="card-body"><div class="row"><span class="rl">Valor</span><span class="rv g">20% salário/filho · até 6 anos</span></div></div></div>
+    </div>
+    <div class="st">Licenças — DP</div>
+    <div class="card"><div class="card-body">
+      <div class="row-na"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Não previsto · política interna</span></div>
+    </div></div>
+    <div class="st">Estabilidades</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Gestante</span><span class="rv b">Início gravidez + 60 dias pós-licença</span></div>
+      <div class="row"><span class="rl">Por doença</span><span class="rv b">Afastamento + 60 dias pós-alta</span></div>
+      <div class="row"><span class="rl">Pré-aposentadoria</span><span class="rv b">2 anos antes</span></div>
+    </div></div>
+    <div class="st">Obrigações legais</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Atraso pagamento</span><span class="rv a">Multa diária 2% sobre valor em atraso</span></div>
+      <div class="row"><span class="rl">Contrib. assistencial</span><span class="rv a">5% do piso (≈R$ 183,05) · out/2025</span></div>
+    </div></div>
+  </div>
+
+  <!-- ===== ABA SINSAUDESP ===== -->
+  <div id="tab-sinsaudesp" class="tab-pane">
+    <div class="cct-header expired">
+      <div class="cct-h-top"><div><div class="cct-title">Sinsaudesp / Sindhosp — Técnicos e Auxiliares de Enfermagem</div><div class="cct-sub">Hospitais, clínicas · Estado de SP</div></div><span class="tag tag-exp">⚠ Vencida</span></div>
+      <div class="badges"><span class="tag tag-exp">Expirou Abr/2026</span><span class="tag tag-blue">Técnico de Enfermagem</span></div>
+    </div>
+    <div class="alert al-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><strong>CCT vencida em 30/04/2026.</strong> Mesma patronal Sindhosp — verificar renovação conjunta com Sinfito e SEESP.</div>
+    <div class="st">Resumo financeiro</div>
+    <div class="g-metrics">
+      <div class="metric"><span class="metric-label">Piso (jul/2025)</span><div class="metric-val">R$ 1.804,00</div><div class="metric-sub">220h/mês</div></div>
+      <div class="metric"><span class="metric-label">Reajuste</span><div class="metric-val">5,32%</div><div class="metric-sub">A partir out/2025</div></div>
+    </div>
+    <div class="st">Jornada e horas</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Jornada</span><span class="rv">220h/mês · 12x36 c/ 2 folgas/mês</span></div>
+      <div class="row"><span class="rl">HE geral</span><span class="rv a">90% — mais alta do painel</span></div>
+      <div class="row"><span class="rl">Adicional noturno</span><span class="rv g">40%</span></div>
+      <div class="row"><span class="rl">Lanche noturno</span><span class="rv g">Gratuito</span></div>
+      <div class="row"><span class="rl">Feriado da categoria</span><span class="rv b">12 de maio</span></div>
+    </div></div>
+    <div class="st">Benefícios</div>
+    <div class="g2">
+      <div class="card"><div class="card-h"><span class="card-h-title">Auxílio-creche</span><span class="tag tag-ok">R$ 361,31 fixo</span></div><div class="card-body">
+        <div class="row"><span class="rl">Até 6 anos · pai com guarda</span><span class="rv g">Incluído</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><span class="card-h-title">Antecip. aux.-doença</span><span class="tag tag-purple">Exclusivo</span></div><div class="card-body">
+        <div class="row"><span class="rl">50% · primeiros 60 dias</span><span class="rv p">Solicitação por escrito</span></div>
+      </div></div>
+    </div>
+    <div class="card"><div class="card-h"><span class="card-h-title">Assistência hospitalar</span><span class="tag tag-purple">Exclusivo</span></div><div class="card-body">
+      <div class="row"><span class="rl">Internação</span><span class="rv p">Enfermaria + cônjuge + filhos</span></div>
+    </div></div>
+    <div class="st">Licenças — DP</div>
+    <div class="card"><div class="card-body">
+      <div class="row-na"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Não previsto · política interna</span></div>
+    </div></div>
+    <div class="st">Obrigações legais</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Atraso pagamento</span><span class="rv r">1 salário-dia/dia</span></div>
+      <div class="row"><span class="rl">Contrib. assistencial patronal</span><span class="rv r">12% folha out/2025 · 2ª parcela venceu 30/04/2026</span></div>
+    </div></div>
+  </div>
+
+  <!-- ===== ABA SINPEFESP ===== -->
+  <div id="tab-sinpefesp" class="tab-pane">
+    <div class="cct-header expired">
+      <div class="cct-h-top"><div><div class="cct-title">Sinpefesp / Sindelivre — Educadores Físicos</div><div class="cct-sub">Entidades culturais, recreativas, assistência social · Todo SP</div></div><span class="tag tag-exp">⚠ Vencida</span></div>
+      <div class="badges"><span class="tag tag-exp">Expirou Fev/2026</span><span class="tag tag-blue">Educação Física</span></div>
+    </div>
+    <div class="alert al-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><strong>CCT vencida em 28/02/2026.</strong> Verificar nova convenção 2026/2027 com Sinpefesp/Sindelivre.</div>
+    <div class="st">Resumo financeiro</div>
+    <div class="g-metrics">
+      <div class="metric"><span class="metric-label">Piso — Capital SP</span><div class="metric-val">R$ 3.369,03</div><div class="metric-sub">R$ 15,31/hora-aula</div></div>
+      <div class="metric"><span class="metric-label">Piso — Interior</span><div class="metric-val">R$ 2.990,00</div><div class="metric-sub">R$ 13,59/hora-aula</div></div>
+      <div class="metric"><span class="metric-label">Reajuste</span><div class="metric-val">5,37%</div></div>
+    </div>
+    <div class="alert al-warn"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>Piso diferenciado por localidade — verificar antes de qualquer admissão.</div>
+    <div class="st">Jornada e horas</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Jornada padrão</span><span class="rv">44h semanais</span></div>
+      <div class="row"><span class="rl">HE</span><span class="rv a">50% (até 2h/dia) · 100% (acima ou repouso)</span></div>
+      <div class="row"><span class="rl">Adicional noturno</span><span class="rv g">35%</span></div>
+      <div class="row"><span class="rl">Teletrabalho</span><span class="rv g">Regulamentado · retorno = 15 dias de aviso</span></div>
+    </div></div>
+    <div class="st">Benefícios exclusivos</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Vale-refeição (≥40h/sem)</span><span class="rv g">22 tíquetes × R$ 28,32</span></div>
+      <div class="row"><span class="rl">Vale-alimentação (20–40h/sem)</span><span class="rv g">R$ 230,72/mês</span></div>
+      <div class="row"><span class="rl">Auxílio-creche (até 5 anos)</span><span class="rv g">20% do piso/filho/mês</span></div>
+      <div class="row"><span class="rl">Bolsa de estudo</span><span class="rv p">Integral · empreg. + filhos/dep. até 18a</span></div>
+      <div class="row"><span class="rl">Auxílio filho com deficiência</span><span class="rv p">15% do salário/filho/mês</span></div>
+      <div class="row"><span class="rl">Compl. previdenciária (16º–90º dia)</span><span class="rv p">Diferença INSS × salário nominal</span></div>
+    </div></div>
+    <div class="st">Licenças — DP</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Licença paternidade</span><span class="rv b">7 dias corridos</span></div>
+      <div class="row"><span class="rl">Licença casamento</span><span class="rv b">7 dias corridos</span></div>
+      <div class="row-na"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Não previsto · política interna</span></div>
+    </div></div>
+  </div>
+
+  <!-- ===== ABA SEESP ===== -->
+  <div id="tab-seesp" class="tab-pane">
+    <div class="cct-header expired">
+      <div class="cct-h-top"><div><div class="cct-title">SEESP / Sindhosp — Enfermeiros</div><div class="cct-sub">Hospitais, clínicas · Estado de SP · Excluídas: Osasco, Barueri, Carapicuíba, Cotia, Itapevi, Jandira</div></div><span class="tag tag-exp">⚠ Vencida</span></div>
+      <div class="badges"><span class="tag tag-exp">Expirou Ago/2025</span><span class="tag tag-blue">Enfermeiros (nível superior)</span></div>
+    </div>
+    <div class="alert al-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><strong>CCT vencida em 31/08/2025.</strong> Data-base: 1º de setembro — mesma do Simesp. Mesma patronal (Sindhosp). Provável renovação conjunta.</div>
+    <div class="st">Resumo financeiro</div>
+    <div class="g-metrics">
+      <div class="metric"><span class="metric-label">Piso Capital/Grande SP</span><div class="metric-val">R$ 4.605,39</div><div class="metric-sub">+3,71% (mar/2025)</div></div>
+      <div class="metric"><span class="metric-label">Piso — Interior</span><div class="metric-val">R$ 4.317,70</div></div>
+      <div class="metric"><span class="metric-label">Reajuste</span><div class="metric-val">3,71%</div><div class="metric-sub">2% set/24 + 3,71% mar/25</div></div>
+    </div>
+    <div class="st">Jornada e horas</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Jornada especial</span><span class="rv">12x36 + 2 folgas/mês</span></div>
+      <div class="row"><span class="rl">Hora extra</span><span class="rv a">90%</span></div>
+      <div class="row"><span class="rl">Adicional noturno (22h–7h)</span><span class="rv g">35% · período estendido até 7h</span></div>
+      <div class="row"><span class="rl">Lanche noturno</span><span class="rv g">Gratuito</span></div>
+      <div class="row"><span class="rl">Feriado da categoria</span><span class="rv b">12 de maio · "Dia do Enfermeiro"</span></div>
+    </div></div>
+    <div class="st">Benefícios</div>
+    <div class="card"><div class="card-h"><span class="card-h-title">Auxílio-creche</span><span class="tag tag-ok">O maior valor fixo do painel</span></div><div class="card-body">
+      <div class="row"><span class="rl">Capital/Grande SP</span><span class="rv g">R$ 460,56/filho/mês</span></div>
+      <div class="row"><span class="rl">Interior</span><span class="rv g">R$ 431,77/filho/mês</span></div>
+      <div class="row"><span class="rl">Até 6 anos · pai com guarda judicial</span><span class="rv g">Incluído</span></div>
+    </div></div>
+    <div class="card"><div class="card-h"><span class="card-h-title">Exclusivos</span><span class="tag tag-purple">Exclusivo</span></div><div class="card-body">
+      <div class="row"><span class="rl">Estab. portador de HIV</span><span class="rv p">12 meses a partir da comunicação</span></div>
+      <div class="row"><span class="rl">Transporte de acidentados</span><span class="rv p">Obrigatório em acidente/mal súbito/parto</span></div>
+      <div class="row"><span class="rl">Suspensão aviso prévio</span><span class="rv p">Se entrar em benefício previdenciário</span></div>
+      <div class="row"><span class="rl">Antecip. aux.-doença</span><span class="rv p">50% · 60 dias · solicitação por escrito</span></div>
+    </div></div>
+    <div class="st">Licenças — DP</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Casamento</span><span class="rv b">5 dias consecutivos</span></div>
+      <div class="row"><span class="rl">Falecimento (filhos/cônjuge/irmãos)</span><span class="rv b">3 dias consecutivos</span></div>
+      <div class="row-na"><span class="rl">⚕ Atestado acompanhante filho menor</span><span class="rv">Não previsto · política interna</span></div>
+    </div></div>
+    <div class="st">Estabilidades</div>
+    <div class="card"><div class="card-body">
+      <div class="row"><span class="rl">Gestante</span><span class="rv b">Início gravidez + 60 dias pós-licença</span></div>
+      <div class="row"><span class="rl">Por doença (+90d afastamento)</span><span class="rv b">45 dias pós-alta — a mais longa do painel</span></div>
+      <div class="row"><span class="rl">Pré-aposentadoria</span><span class="rv b">24–36 meses</span></div>
+    </div></div>
+  </div>
+
+  <!-- ===== ABA COMPARATIVO ===== -->
+  <div id="tab-comparativo" class="tab-pane">
+    <div class="cct-header">
+      <div class="cct-h-top"><div><div class="cct-title">Comparativo — 6 convenções</div><div class="cct-sub">Sindesporte · Sinfito · Sinpefesp · Sinsaudesp · Simesp · SEESP</div></div></div>
+      <div class="badges"><span class="tag tag-ok">✓ Mais favorável</span><span class="tag tag-exp">✗ Menos favorável</span><span class="tag" style="background:var(--surface2);color:var(--text-muted);">= Equivalente</span></div>
+    </div>
+    <div class="alert al-ok"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><strong>Simesp atualizado:</strong> CCT 2025/2026 vigente (set/25–ago/26). Reajuste subiu de 3,71% para 5,05%. Pisos atualizados.</div>
+    <div class="alert al-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><strong>4 CCTs vencidas:</strong> Sinfito, Sinpefesp, Sinsaudesp e SEESP. Sinfito + Sinsaudesp + SEESP têm mesma patronal (Sindhosp). Acionar para renovação.</div>
+    <div class="comp-wrap">
+      <table class="comp-table">
+        <thead><tr>
+          <th>Item</th>
+          <th>Sindesporte<span class="o-badge">OK</span></th>
+          <th>Sinfito<span class="e-badge">VEN</span></th>
+          <th>Sinpefesp<span class="e-badge">VEN</span></th>
+          <th>Sinsaudesp<span class="e-badge">VEN</span></th>
+          <th>Simesp<span class="n-badge">ATU</span></th>
+          <th>SEESP<span class="e-badge">VEN</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Vigência</td><td class="better">Mar/26–Fev/27 ✓</td><td class="worse">Exp. Abr/26</td><td class="worse">Exp. Fev/26</td><td class="worse">Exp. Abr/26</td><td class="better">Set/25–Ago/26 ✓</td><td class="worse">Exp. Ago/25</td></tr>
+          <tr><td>Piso salarial</td><td class="worse">R$ 1.824,79</td><td>R$ 3.661,03</td><td>R$ 2.990–3.369</td><td>R$ 1.804,00</td><td class="better">R$ 5.757–6.908 ✓</td><td>R$ 4.317–4.605</td></tr>
+          <tr><td>Reajuste</td><td class="better">5,80% ✓</td><td>5,32%</td><td>5,37%</td><td>5,32%</td><td>5,05%</td><td>3,71%</td></tr>
+          <tr><td>Hora extra</td><td>50% normais</td><td class="better">100% sempre</td><td>50%/100%</td><td class="better">90% sempre</td><td class="better">100% sempre</td><td class="better">90% sempre</td></tr>
+          <tr><td>Adicional noturno</td><td class="worse">Não prev. (20%)</td><td>45%</td><td>35%</td><td>40%</td><td class="better">50% ✓</td><td>35% (até 7h)</td></tr>
+          <tr><td>Lanche noturno</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="better">Gratuito ✓</td><td class="worse">Não prev.</td><td class="better">Gratuito ✓</td></tr>
+          <tr><td>Vale-refeição</td><td class="better">R$ 32,62/dia ✓</td><td class="worse">Não prev.</td><td>22× R$ 28,32</td><td class="worse">Não prev.</td><td>R$ 27,41/plantão</td><td class="worse">Não prev.</td></tr>
+          <tr><td>Cesta básica</td><td>R$ 117,83 fixo</td><td>Segue local</td><td>Disp. se VA</td><td class="better">R$ 236–260 ✓</td><td>Segue local</td><td>Segue local</td></tr>
+          <tr><td>Auxílio-creche</td><td class="worse">Não previsto</td><td>20% sal. (6a)</td><td>20% piso (5a)</td><td>R$ 361,31 (6a)</td><td class="worse">R$ 104,41 (24m) ⚠</td><td class="better">R$ 460,56 (6a) ✓</td></tr>
+          <tr><td>Aux.-doença compl.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td>16º–90º dia</td><td>50% · 60 dias</td><td class="better">50% · 90 dias ✓</td><td>50% · 60 dias</td></tr>
+          <tr><td>Estab. gestante</td><td class="worse">CLT</td><td>Grav.+60d</td><td>Grav.+60d</td><td>Grav.+60d</td><td class="better">Grav.+5m pós-parto ✓</td><td>Grav.+60d</td></tr>
+          <tr><td>Estab. por doença</td><td class="worse">CLT</td><td class="better">Afast.+60d ✓</td><td class="worse">CLT</td><td>30d pós-alta</td><td>30d pós-alta</td><td class="better">45d pós-alta ✓</td></tr>
+          <tr><td>Estab. HIV</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="better">12 meses ✓</td></tr>
+          <tr><td>Teletrabalho</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="better">Regulament. ✓</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td></tr>
+          <tr class="hl-row"><td>⚕ Atestado filho menor</td><td>Mãe · 4d/vig.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="worse">Não prev.</td><td class="better">Pai+mãe · 1d/sem. ✓</td><td class="worse">Não prev.</td></tr>
+          <tr><td>Multa descumprimento</td><td class="worse">10% sal./empreg.</td><td class="better">3% s/ cumulat. ✓</td><td class="worse">10% piso</td><td>5% piso</td><td>2% piso</td><td>2% piso</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">
+      <p>Sindesporte/Seeaatesp · Adm. · Mar/2026–Fev/2027 · <strong>Em vigor</strong></p>
+      <p>Sinfito-SP/Sindhosp · Fisioterapeutas · Mai/2025–Abr/2026 · <strong>Vencida</strong></p>
+      <p>Sinpefesp/Sindelivre · Ed. Físico · Mar/2025–Fev/2026 · <strong>Vencida</strong></p>
+      <p>Sinsaudesp/Sindhosp · Téc. Enfermagem · Mai/2025–Abr/2026 · <strong>Vencida</strong></p>
+      <p>Simesp/Sindhosp · Médicos · Set/2025–Ago/2026 · <strong>Atualizado</strong></p>
+      <p>SEESP/Sindhosp · Enfermeiros · Set/2024–Ago/2025 · <strong>Vencida</strong></p>
+    </div>
+    <div class="footer-right">
+      Painel de consulta interna · ElevaLife<br>
+      DP/RH · v2026-05-20<br>
+      Não compartilhar externamente
+    </div>
+  </div>
+</div>
+
+<script>
+function activateTab(name) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('tab-' + name);
+  if (el) el.classList.add('active');
+}
+function syncNav(btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const txt = btn.textContent.replace(' ✓','').trim();
+  const map = {
+    'Sindesporte · Adm.':'sindesporte','Simesp · Médicos':'simesp',
+    'Sinfito · Fisio.':'sinfito','Sinsaudesp · Téc. Enf.':'sinsaudesp',
+    'Sinpefesp · Ed. Físico':'sinpefesp','SEESP · Enfermeiros':'seesp','↔ Comparativo':'comparativo'
+  };
+  const sc = document.querySelectorAll('.status-card');
+  sc.forEach(c => c.classList.remove('active'));
+  const tabMap = {'sindesporte':0,'simesp':1,'sinfito':2,'sinsaudesp':3,'sinpefesp':4,'seesp':5};
+  const key = Object.keys(map).find(k => txt.startsWith(k.split(' ·')[0]));
+  if (key && tabMap[map[key]] !== undefined) sc[tabMap[map[key]]]?.classList.add('active');
+}
+function syncStatus(card) {
+  document.querySelectorAll('.status-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  const tabMap = {'sindesporte':0,'simesp':1,'sinfito':2,'sinsaudesp':3,'sinpefesp':4,'seesp':5};
+  const buttons = document.querySelectorAll('.nav-btn');
+  buttons.forEach(b => b.classList.remove('active'));
+  const names = Object.keys(tabMap);
+  const cards = document.querySelectorAll('.status-card');
+  cards.forEach((c, i) => { if (c === card && names[i]) { const btn = buttons[i]; if (btn) btn.classList.add('active'); } });
+}
+function switchHist(id, btn) {
+  document.querySelectorAll('.hist-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.hist-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
